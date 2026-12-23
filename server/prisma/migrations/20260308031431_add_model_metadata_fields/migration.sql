@@ -1,0 +1,7 @@
+-- AlterTable
+ALTER TABLE "Model" ADD COLUMN     "age" INTEGER,
+ADD COLUMN     "followers" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN     "gender" TEXT,
+ADD COLUMN     "isHd" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN     "location" TEXT,
+ADD COLUMN     "tags" TEXT[] DEFAULT ARRAY[]::TEXT[];

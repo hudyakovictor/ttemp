@@ -1,0 +1,6 @@
+yt-dlp
+curl-cffi>=0.10,<0.15
+psycopg2-binary
+python-dotenv
+pyrogram
+streamlink

@@ -1,0 +1,114 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Model {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  isOnline  Boolean  @default(false)
+  roomTitle String?
+  viewers   Int      @default(0)
+  followers Int      @default(0)
+  image     String?
+  gender    String?
+  age       Int?
+  location  String?
+  languages String?
+  isHd      Boolean  @default(false)
+  isNew     Boolean  @default(false)
+  tags      String[] @default([])
+  onlineSince DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  favorites    Favorite[]
+  blacklist    Blacklist[]
+  recordingJobs RecordingJob[]
+  topModels    TopModel[]
+}
+
+model Favorite {
+  id        String   @id @default(uuid())
+  modelId   String
+  model     Model    @relation(fields: [modelId], references: [id], onDelete: Cascade)
+  autoRecord Boolean  @default(false)
+  createdAt DateTime @default(now())
+  
+  @@unique([modelId])
+}
+
+model Blacklist {
+  id        String   @id @default(uuid())
+  modelId   String
+  model     Model    @relation(fields: [modelId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([modelId])
+}
+
+model TopModel {
+  id        String   @id @default(uuid())
+  modelId   String
+  model     Model    @relation(fields: [modelId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([modelId])
+}
+
+model RecordingJob {
+  id          String   @id @default(uuid())
+  modelId     String
+  model       Model    @relation(fields: [modelId], references: [id], onDelete: Cascade)
+  status      String   @default("waiting") // waiting, recording, processing, completed, error
+  startTime   DateTime?
+  endTime   DateTime?
+  filePath    String?
+  fileSize    Int?
+  log         String?
+  autoRestart Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  segments    RecordingSegment[]
+}
+
+model RecordingSegment {
+  id          String   @id @default(uuid())
+  jobId       String
+  job         RecordingJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  filePath    String
+  stage       String   @default("starting")
+  message     String?
+  progress    Int      @default(0)
+  error       String?
+  errorStage  String?
+  events      Json     @default("[]")
+  retryAt     DateTime?
+  processedAt DateTime?
+  tgMessageId String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([jobId])
+  @@index([filePath])
+  @@unique([jobId, filePath])
+}
+
+model AppSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
